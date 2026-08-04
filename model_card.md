@@ -1,0 +1,15 @@
+# Model Card: AI DJ Recommender
+
+## Limitations and Biases
+Our AI system has two primary limitations. First, it relies on a very small, hardcoded CSV catalog. This creates a severe **homophily bias** (filter bubble), as the LLM might correctly identify that a user wants "Latin Pop", but because our catalog only has 20 songs, it will forcefully map that intent to whatever track has the closest "energy" score, regardless of actual genre. Second, the Gemini LLM is acting solely as a real-time intent translator, meaning it cannot access or consider any historical user behavior (like skips, repeats, or daily routines) which is how real-world recommenders mitigate bias over time.
+
+## Misuse and Prevention
+Since this is an interactive chatbot, users could potentially attempt to jailbreak the "AI DJ" into generating inappropriate, harmful, or completely off-topic content (e.g., asking the DJ to write malicious code or express political opinions). To prevent this, our Agentic Workflow design strictly limits the LLM's autonomy. The user's input is *only* parsed for 3 variables (genre, mood, energy). The actual recommendation logic runs deterministically in standard Python. Finally, the response generation prompt forces the AI to only talk about the specific songs it was handed by the deterministic Python script, significantly reducing the surface area for conversational misuse.
+
+## Reliability Surprises
+The biggest surprise during testing was discovering how fragile LLM JSON formatting can be. When we asked for a "heavy bass gym session", the LLM correctly identified the mood and energy, but completely forgot to output the final closing bracket `}` in its JSON response! It was shocking to see a highly intelligent model fail at basic syntax formatting. This taught us that building reliable AI isn't just about prompt engineering; it's about building traditional software fail-safes (like string parsers) to catch, repair, or gracefully fall back from those unpredictable LLM errors.
+
+## AI Collaboration Reflection
+Throughout this project, my collaboration with AI was incredibly iterative and deeply involved. 
+- **Helpful Suggestion:** The AI agent provided a brilliant architectural suggestion to use an "Agentic Workflow." Instead of letting the LLM guess songs (which leads to hallucinations), the AI suggested using the LLM strictly as a translator that routes data into my existing, mathematically sound Python script from Module 3. This made the system both smart and perfectly reliable.
+- **Flawed Suggestion:** During the implementation phase, the AI assistant confidently attempted to configure the newest `google-genai` SDK library for my terminal environment. However, this suggestion was completely flawed because it failed to account for my specific Windows/MSYS2 terminal architecture, which lacked the necessary compilers to build the SDK's cryptography dependencies. We had to abandon that flawed approach and rewrite the code to use the standard Python `requests` library to talk directly to the REST API instead!
